@@ -36,6 +36,12 @@ jobs:
           # against Rust's bundled musl. Avoids glibc version mismatch on
           # Raspberry Pi OS and older distros. Don't use cargo-zigbuild here:
           # zig's libc allocator made the binary grow ~60 KB/s without bound.
+          # Since zig 0.16 its bundled musl libc swaps musl's mallocng for
+          # std.heap.SmpAllocator, which keeps freed 64 KB slabs instead of
+          # reusing them. Known downstream; no upstream fix released yet:
+          #   https://github.com/ZingerLittleBee/ServerBee/pull/180
+          #   https://github.com/manaflow-ai/cmux/pull/47754
+          #   https://codeberg.org/ziglang/zig/pulls/36294 (candidate fix, open)
           - os: ubuntu-latest
             target: aarch64-unknown-linux-musl
             label: linux-arm64
